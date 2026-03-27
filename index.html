@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>StudyTrack</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    body { display:flex; align-items:center; justify-content:center; min-height:100vh; }
+    .loader { text-align:center; }
+    .loader-icon {
+      font-size: 3rem;
+      animation: pulse 1s ease-in-out infinite;
+      display: block;
+      margin-bottom: 16px;
+    }
+    @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.1)} }
+    p { color: var(--text-muted); font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <div class="loader">
+    <span class="loader-icon">📚</span>
+    <p>Загрузка StudyTrack...</p>
+  </div>
+  <script src="js/storage.js"></script>
+  <script>
+    // Smart redirect
+    const session = getSession();
+    if (session) {
+      window.location.href = 'pages/dashboard.html';
+    } else {
+      window.location.href = 'pages/login.html';
+    }
+  </script>
+</body>
+</html>

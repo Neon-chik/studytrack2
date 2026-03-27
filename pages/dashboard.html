@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Дашборд — StudyTrack</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+</head>
+<body>
+
+  <div class="app-layout">
+    <div class="main-content" id="main-content">
+
+      <!-- Greeting -->
+      <div class="greeting-section">
+        <div class="greeting-time" id="greeting-time"></div>
+        <h1 class="greeting-text" id="greeting-text"></h1>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-grid">
+        <div class="stat-card blue">
+          <div class="stat-icon">📚</div>
+          <div class="stat-value" id="stat-subjects">0</div>
+          <div class="stat-label">Предметов</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-icon">✅</div>
+          <div class="stat-value" id="stat-done">0</div>
+          <div class="stat-label">Выполнено задач</div>
+        </div>
+        <div class="stat-card yellow">
+          <div class="stat-icon">⏳</div>
+          <div class="stat-value" id="stat-pending">0</div>
+          <div class="stat-label">Активных задач</div>
+        </div>
+        <div class="stat-card purple">
+          <div class="stat-icon">🎯</div>
+          <div class="stat-value" id="stat-progress">0%</div>
+          <div class="stat-label">Общий прогресс</div>
+        </div>
+      </div>
+
+      <!-- Main grid -->
+      <div class="dash-grid">
+        <!-- Left: Subjects overview -->
+        <div>
+          <div class="card">
+            <div class="card-title" style="display:flex;align-items:center;justify-content:space-between;">
+              <span>Мои предметы</span>
+              <a href="subjects.html" class="btn btn-sm btn-secondary">Все предметы →</a>
+            </div>
+            <div id="dash-subjects-list">
+              <div class="empty-state">
+                <div class="icon">📖</div>
+                <h3>Предметов пока нет</h3>
+                <p>Перейдите в раздел «Предметы», чтобы добавить первый</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right panel -->
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div class="card">
+            <div class="card-title">Прогресс семестра</div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:0.8rem;color:var(--text3);margin-bottom:7px;font-weight:500;">
+                <span>Выполнено заданий</span>
+                <span id="progress-label">0 / 0</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Быстрые действия</div>
+            <div style="display:flex;flex-direction:column;gap:7px;">
+              <a href="subjects.html" class="btn btn-secondary" style="justify-content:flex-start;">
+                📚 Добавить предмет
+              </a>
+              <a href="subjects.html" class="btn btn-secondary" style="justify-content:flex-start;">
+                🔬 Управление предметами
+              </a>
+            </div>
+          </div>
+
+          <div class="card" style="border-color:rgba(45,106,79,0.3); background:var(--accent-bg);">
+            <div class="card-title" style="color:var(--accent);">🚀 Спринт 1 — «Основа»</div>
+            <div style="font-size:0.82rem;color:var(--text2);line-height:1.9;">
+              <div>✅ T-01: Форма регистрации</div>
+              <div>✅ T-02: Авторизация / выход</div>
+              <div>✅ T-03: Дашборд</div>
+              <div>✅ T-04: Управление предметами</div>
+            </div>
+            <div style="margin-top:10px;">
+              <span class="badge badge-green">Завершён</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div id="toast-container"></div>
+  <script src="../js/storage.js"></script>
+  <script src="../js/ui.js"></script>
+  <script src="../js/sidebar.js"></script>
+  <script>
+    const user = requireAuth();
+    if (user) {
+      renderSidebar('dashboard');
+
+      document.getElementById('greeting-time').textContent = getGreeting() + ',';
+      document.getElementById('greeting-text').innerHTML = `<span>${user.name.split(' ')[0]}</span> 👋`;
+
+      const subjects = getSubjects(user.id);
+      document.getElementById('stat-subjects').textContent = subjects.length;
+
+      const done    = parseInt(localStorage.getItem('st_done_' + user.id) || '0');
+      const pending = parseInt(localStorage.getItem('st_pending_' + user.id) || '0');
+      const total   = done + pending;
+      const pct     = total > 0 ? Math.round(done / total * 100) : 0;
+
+      document.getElementById('stat-done').textContent    = done;
+      document.getElementById('stat-pending').textContent = pending;
+      document.getElementById('stat-progress').textContent = pct + '%';
+      document.getElementById('progress-fill').style.width = pct + '%';
+      document.getElementById('progress-label').textContent = `${done} / ${total}`;
+
+      const list = document.getElementById('dash-subjects-list');
+      if (subjects.length === 0) {
+        list.innerHTML = `
+          <div class="empty-state">
+            <div class="icon">📖</div>
+            <h3>Предметов пока нет</h3>
+            <p>Перейдите в раздел «Предметы», чтобы добавить первый</p>
+          </div>`;
+      } else {
+        list.innerHTML = subjects.map(s => `
+          <div class="subject-chip">
+            <div class="subject-color" style="background:${s.color}"></div>
+            <span class="subject-chip-name">${s.emoji || '📚'} ${s.name}</span>
+            ${s.teacher ? `<span class="subject-chip-count">${s.teacher}</span>` : ''}
+          </div>
+        `).join('');
+      }
+    }
+  </script>
+</body>
+</html>

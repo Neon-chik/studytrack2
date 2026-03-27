@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+test-report/
+test-results.xml
+test-output.txt
+docs/
+*.egg-info/
+.DS_Store
