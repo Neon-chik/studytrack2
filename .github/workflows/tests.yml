@@ -39,17 +39,10 @@ jobs:
             --tb=short \
             --html=test-report/index.html \
             --self-contained-html \
+            --junitxml=test-results.xml \
             -v \
             2>&1 | tee test-output.txt
         continue-on-error: true
-
-      - name: 📊 Publish test results (JUnit XML)
-        run: |
-          pip install pytest-junit
-          pytest test_project.py \
-            --tb=short \
-            --junitxml=test-results.xml \
-            -v || true
 
       - name: ✅ Publish Test Results to GitHub
         uses: EnricoMi/publish-unit-test-result-action@v2
